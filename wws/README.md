@@ -12,6 +12,8 @@ Der Stack heißt **`wws`**. Die Datenbank heißt wie in den Originalfolien ebenf
 
 Lade zuerst den WBS-Originaldump von Tag 05 aus den Kursunterlagen und speichere ihn als `01-wws.sql` im [Unterordner sql](sql/README.md). Starte dann deine Debian-VM mit Portainer. Öffne im Windows-Explorer `\\docker.local\docker` und kopiere den kompletten Ordner **`wws`** in die Freigabe. Die SQL-Datei muss vor dem Bereitstellen unter **`\\docker.local\docker\wws\sql\01-wws.sql`** liegen. Auf Debian entspricht das `/srv/docker/wws/sql/01-wws.sql`, dem Pfad aus dem Stack.
 
+Falls die Freigabe noch fehlt, folge dem [SMB-Abschnitt der Gesamtanleitung](../00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten).
+
 ## Stack bereitstellen
 
 1. Öffne [Portainer](https://docker.local:9443/), wähle **local** und öffne **Stacks → Add stack**.

@@ -19,6 +19,8 @@ Wir setzen eine Debian-VM unter Hyper-V auf. Docker betreibt MariaDB und phpMyAd
 
 Voraussetzungen sind ein Windows-Host mit verfügbarem Hyper-V, Berechtigung zum Anlegen einer VM und Internetzugang in der VM für Debian-Pakete und Container-Images. Für das Grundlabor brauchst du eine Debian-VM am **Default Switch**. Der Windows-Host dient als Client. Verwende die Webdienste innerhalb dieses lokalen Übungsaufbaus und halte den Default Switch als einzigen VM-Adapter bei.
 
+Wenn Debian, Docker und Portainer schon laufen, kannst du direkt bei [SMB-Freigabe einrichten](#smb-freigabe-einrichten) einsteigen und danach den gewünschten Übungsstack bereitstellen.
+
 ## Debian in Hyper-V einrichten
 
 ### ISO besorgen
@@ -71,6 +73,7 @@ Auf Debian:
 ```bash
 sudo apt update
 sudo apt install -y ca-certificates curl avahi-daemon
+sudo apt install -y openssh-server
 ```
 
 Avahi veröffentlicht den Debian-Namen `docker.local` im lokalen Netz. OpenSSH ermöglicht die Anmeldung an der VM von Windows aus.
@@ -285,9 +288,9 @@ ORDER BY k.kunde_id, b.bestellung_id;
 
 **Erwartung:** Der `INNER JOIN` zeigt drei Bestellungen. Der `LEFT JOIN` zeigt zusätzlich `Filiale West` mit `NULL` bei `artikel`. Beide Abfragen verbinden denselben Primär- und Fremdschlüssel. Der `LEFT JOIN` behält auch Kunden, zu denen keine Bestellung gefunden wurde.
 
-## SMB-Freigabe für Docker-Projekte einrichten
+## SMB-Freigabe einrichten
 
-Die Freigabe **`docker`** zeigt auf **`/srv/docker`**. Hier legst du Unterordner für eigene Container-Projekte an und bearbeitest die Dateien im Windows-Explorer. Ist deine Docker-VM schon eingerichtet, kannst du direkt hier einsteigen. Die Schritte stehen auch in der [Anleitung zum Nachrüsten](01-samba-docker-freigabe-nachruesten.md).
+Über die Freigabe **`docker`** bearbeitest du im Windows-Explorer Dateien unter **`/srv/docker`** auf Debian. Richte die Freigabe einmal pro VM ein. Wenn du sie schon nutzt, prüfe den Zugriff im [Windows-Explorer](#projektordner-im-windows-explorer-anlegen).
 
 ### Samba installieren und Projektordner anlegen
 
@@ -403,6 +406,7 @@ smbclient //127.0.0.1/docker \
 
 - Basis für Hyper-V, Debian, SSH, Avahi, Portainer und die gemeinsame SMB-Freigabe ist die ITSL-Laboranleitung.
 - [Debian-Installationshandbuch](https://www.debian.org/releases/trixie/amd64/), [Docker Engine auf Debian](https://docs.docker.com/engine/install/debian/) und [Portainer CE auf Docker](https://docs.portainer.io/start/install-ce/server/docker/linux).
+- [Debian-Paket für den SSH-Server](https://packages.debian.org/trixie/openssh-server).
 - [Portainer-Webeditor](https://docs.portainer.io/user/docker/stacks/add) und [Zeitüberschreitung bei der Portainer-Ersteinrichtung](https://docs.portainer.io/faqs/installing/your-portainer-instance-has-timed-out-for-security-purposes-error-fix).
 - [MariaDB-Image und seine Variablen](https://mariadb.com/docs/server/server-management/automated-mariadb-deployment-and-administration/docker-and-mariadb/mariadb-server-docker-official-image-environment-variables) und [MariaDB-Healthcheck](https://mariadb.com/docs/server/server-management/automated-mariadb-deployment-and-administration/docker-and-mariadb/using-healthcheck-sh).
 - [phpMyAdmin-Installation und Docker](https://docs.phpmyadmin.net/en/latest/setup.html#installing-using-docker).

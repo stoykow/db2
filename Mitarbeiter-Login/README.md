@@ -4,7 +4,7 @@ Eine kleine Mitarbeiterverwaltung für die DB2-Übungs-VM. Melde dich als `demo`
 
 ## In Portainer starten
 
-1. Lege im Windows-Explorer den Ordner `\\docker.local\docker\Mitarbeiter-Login` an. Kopiere `html` und `config` hinein. [SMB-Anleitung](../01-samba-docker-freigabe-nachruesten.md)
+1. Lege im Windows-Explorer den Ordner `\\docker.local\docker\Mitarbeiter-Login` an. Kopiere `html` und `config` hinein. [SMB-Freigabe in der Gesamtanleitung](../00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten)
 2. Wähle in Portainer **Stacks → Add stack → Web editor**, nenne den Stack `mitarbeiter-login` und füge [stack.yaml](stack.yaml) ein.
 3. Scrolle unter dem Editor zu **Environment variables**. Klicke pro Variable auf **Add environment variable**, gib unter **Name** den angegebenen Namen und unter **Value** dein gewähltes Passwort ein. Klicke dann auf **Deploy the stack**. [Portainer-Dokumentation](https://docs.portainer.io/user/docker/stacks/add)
 

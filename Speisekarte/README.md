@@ -2,7 +2,7 @@
 
 Lege im Browser eine Kategorie und ein Gericht an. PHP speichert beides in MariaDB. Die Webseite gruppiert die Gerichte nach Kategorie und zeigt neben jedem Namen den Preis und die Tabellen-ID.
 
-**Voraussetzung.** Die Debian-Docker-VM mit Portainer und der SMB-Freigabe `docker` ist eingerichtet. [SMB-Freigabe nachrüsten](../01-samba-docker-freigabe-nachruesten.md)
+**Voraussetzung.** Die Debian-Docker-VM mit Portainer und der SMB-Freigabe `docker` ist eingerichtet. [SMB-Freigabe in der Gesamtanleitung](../00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten)
 
 ## Den Stack in Portainer starten
 

@@ -2,7 +2,7 @@
 
 ## Anwendung starten
 
-1. Kopiere `html` und `config` nach `\\docker.local\docker\Zeiterfassung`. Für eine vorhandene VM findest du die Einrichtung bei Bedarf in der [SMB-Anleitung](../01-samba-docker-freigabe-nachruesten.md).
+1. Kopiere `html` und `config` nach `\\docker.local\docker\Zeiterfassung`. [SMB-Freigabe in der Gesamtanleitung](../00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten)
 2. Füge [stack.yaml](stack.yaml) in Portainer unter **Stacks → Add stack → Web editor** ein und nenne den Stack `zeiterfassung`. Ist er bereits eingerichtet, füge den aktualisierten Inhalt im **Editor** des vorhandenen Stacks ein.
 3. Scrolle zu **Environment variables**. Klicke auf **Add environment variable**, sofern die Variable noch fehlt. Gib unter **Name** `ZEIT_DB_PASSWORT` und unter **Value** dein Datenbankpasswort ein. Verwende bei einer bestehenden Datenbank ihr bisheriges Passwort. Klicke auf **Deploy the stack** oder beim bestehenden Stack auf **Update the stack**. [Portainer-Dokumentation](https://docs.portainer.io/user/docker/stacks/add)
 4. Öffne `http://docker.local:8100/` und lege unter **Mitarbeiter hinzufügen** einen Mitarbeiter mit Personalnummer, Vorname und Nachname an.
@@ -46,7 +46,7 @@ SELECT CONCAT(vorname, ' ', nachname) AS mitarbeiter
 FROM zeit_mitarbeiter;
 ```
 
-Für Vorname „Alex“ und Nachname „Beispiel“ ergibt das **Alex Beispiel**. In DB2 wird `CONCAT()` in Frage 23 der FPA zu Tag 05 aufgegriffen. Original-FPA Tag 05
+Für den Vornamen „Alex“ und den Nachnamen „Beispiel“ ergibt das **Alex Beispiel**. In DB2 wird `CONCAT()` in Frage 23 der FPA zu Tag 05 aufgegriffen.
 
 Führe [das Buchungsbeispiel](sql/01-ddl-dml-beispiel.sql) Block für Block in derselben Sitzung aus. Es verwendet die drei Fachtabellen mit fiktiven Stammdaten. Nach dem `UPDATE` sinkt die Nettozeit von **105 auf 90 Minuten**. `ROLLBACK` nimmt die Beispieldaten zurück. [MariaDB-Dokumentation zu Transaktionen](https://mariadb.com/docs/server/reference/sql-statements/transactions/start-transaction)
 

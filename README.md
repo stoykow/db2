@@ -4,8 +4,9 @@ Hier findest du die Praxisbeispiele für den DB2-Unterricht. Zu jedem Beispiel g
 
 ## Labor vorbereiten
 
-- [Debian, Docker, Portainer und den ersten MariaDB-Stack einrichten](00-anleitung-debian-docker-portainer.md)
-- [Die SMB-Freigabe für eine vorhandene Docker-VM nachrüsten](01-samba-docker-freigabe-nachruesten.md)
+1. Lade dieses Repository über **Code → Download ZIP** herunter und entpacke es. Darin findest du die Stack-Dateien und die Ordner zum Kopieren auf deine VM.
+2. Starte mit der [Gesamtanleitung für Debian, Docker, Portainer und MariaDB](00-anleitung-debian-docker-portainer.md). Steht deine Docker-VM bereits, spring direkt zur [SMB-Freigabe in der Gesamtanleitung](00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten).
+3. Wähle unten ein Beispiel. Seine Anleitung zeigt dir, welche Dateien du in die Freigabe kopierst und wann du den Stack in Portainer startest.
 
 Du öffnest Portainer unter [docker.local:9443](https://docker.local:9443/). Für Projekte mit PHP-Dateien oder SQL-Dump kopierst du die benötigten Dateien über die SMB-Freigabe `\\docker.local\docker`. Die Anleitung zum jeweiligen Stack zeigt dir den Zielordner und die Variablen für dein eigenes Passwort.
 
@@ -26,8 +27,7 @@ Die Beispiele sind für deine eigene Unterrichts-VM gedacht. Du kannst sie einze
 
 | Handout | Word | PDF |
 |---|---|---|
-| Debian, Docker und Portainer einrichten | [DOCX](00-anleitung-debian-docker-portainer.docx) | [PDF](00-anleitung-debian-docker-portainer.pdf) |
-| SMB-Freigabe nachrüsten | [DOCX](01-samba-docker-freigabe-nachruesten.docx) | [PDF](01-samba-docker-freigabe-nachruesten.pdf) |
+| Gesamtanleitung für Debian, Docker, Portainer und SMB | [DOCX](00-anleitung-debian-docker-portainer.docx) | [PDF](00-anleitung-debian-docker-portainer.pdf) |
 | Die Speisekarte mit SQL pflegen | [DOCX](Speisekarte/02-handout-speisekarte.docx) | [PDF](Speisekarte/02-handout-speisekarte.pdf) |
 | SQL-Übungen mit der Speisekarte | [DOCX](Speisekarte/03-handout-uebungen.docx) | [PDF](Speisekarte/03-handout-uebungen.pdf) |
 | Wie PHP mit einer Datenbank arbeitet | [DOCX](PHP-Fundbuero/01-handout-php-und-datenbank.docx) | [PDF](PHP-Fundbuero/01-handout-php-und-datenbank.pdf) |

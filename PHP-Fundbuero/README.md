@@ -9,3 +9,5 @@ In diesem Browser-Beispiel erfasst du einen Fundgegenstand und seinen Fundort. P
 - [Datenbankverbindung und Tabellenaufbau](config/datenbank.php)
 
 Die Webseite läuft im Labor auf Port `8105`, das zugehörige phpMyAdmin auf Port `8106`.
+
+Die [Gesamtanleitung](../00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten) zeigt dir, wie du für die PHP-Dateien auf die SMB-Freigabe zugreifst.
