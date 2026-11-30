@@ -1,0 +1,37 @@
+services:
+  mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_DATABASE: db2
+      MARIADB_USER: kurs
+      MARIADB_PASSWORD: "${DB2_DB_PASSWORT:?Datenbankpasswort fehlt}"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD
+        - healthcheck.sh
+        - --connect
+        - --innodb_initialized
+      start_period: 45s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: "3306"
+    ports:
+      - "8080:80"
+
+volumes:
+  mariadb_data:

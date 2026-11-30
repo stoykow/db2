@@ -1,0 +1,76 @@
+# Portainer: Stacks > Add stack > Web editor, Name: php-fundbuero.
+# Trage unten die Variable FUNDBUERO_DB_PASSWORT mit eigenem Passwort ein.
+
+services:
+  web:
+    image: php:8.4-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8105:80"
+    # PHP verbindet sich über den Dienstnamen db im Stack-Netz.
+    environment:
+      DB_HOST: db
+      DB_NAME: fundbuero
+      DB_USER: fundbuero_app
+      DB_PASSWORD: "${FUNDBUERO_DB_PASSWORT:?Datenbankpasswort fehlt}"
+    volumes:
+      # Die Quellordner werden auf der VM beim Start angelegt.
+      - type: bind
+        source: /srv/docker/PHP-Fundbuero/html
+        target: /var/www/html
+        read_only: true
+        bind:
+          create_host_path: true
+      # Dieser Ordner liegt außerhalb des Webordners.
+      - type: bind
+        source: /srv/docker/PHP-Fundbuero/config
+        target: /var/www/config
+        read_only: true
+        bind:
+          create_host_path: true
+    command:
+      - sh
+      - -ec
+      - |
+        if ! php -m | grep -qx pdo_mysql; then
+          docker-php-ext-install pdo_mysql
+        fi
+        exec apache2-foreground
+
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    # MariaDB legt Benutzer und Datenbank beim ersten Start an.
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_DATABASE: fundbuero
+      MARIADB_USER: fundbuero_app
+      MARIADB_PASSWORD: "${FUNDBUERO_DB_PASSWORT:?Datenbankpasswort fehlt}"
+    volumes:
+      - fundbuero_daten:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 45s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PMA_HOST: db
+      PMA_PORT: "3306"
+    ports:
+      - "8106:80"
+
+# Das Volume hält die Daten, wenn Container neu erstellt werden.
+volumes:
+  fundbuero_daten:

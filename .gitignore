@@ -1,0 +1,7 @@
+# Lokal gesetzte Zugangsdaten
+.env
+.env.*
+!.env.example
+
+# Originaldump aus den Kursunterlagen, den du für die Übung lokal ergänzt
+/wws/sql/01-wws.sql

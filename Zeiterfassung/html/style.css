@@ -1,0 +1,199 @@
+/* Die Farbwerte stehen gesammelt hier und werden mit var() eingebunden. */
+:root {
+    color-scheme: light;
+    --hintergrund: #edf3f2;
+    --flaeche: #fff;
+    --text: #172b31;
+    --gedaempft: #4c6368;
+    --linie: #d9e4e3;
+    --akzent: #126459;
+    --akzent-dunkel: #084d45;
+    --radius: 1rem;
+    font: 16px/1.5 system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    color: var(--text);
+    background: var(--hintergrund);
+}
+
+main {
+    max-width: 82rem;
+    margin: 0 auto;
+    padding: clamp(.875rem, 4vw, 3.5rem);
+}
+
+h1, h2, p { margin: 0; }
+h2 { font-size: 1.15rem; letter-spacing: -.025em; }
+button, input, select { font: inherit; }
+
+.kopf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.15rem;
+    margin-bottom: 1.25rem;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    border-radius: calc(var(--radius) + .25rem);
+    background: linear-gradient(120deg, #122d39, #145249);
+    color: #fff;
+}
+
+.kopf h1 {
+    font-size: clamp(1.85rem, 4.5vw, 3rem);
+    font-weight: 720;
+    letter-spacing: -.05em;
+    line-height: 1.05;
+}
+
+.summe {
+    min-width: 9.5rem;
+    padding: .55rem .85rem;
+    border: 1px solid #ffffff3d;
+    border-radius: .65rem;
+    background: #ffffff14;
+    font-variant-numeric: tabular-nums;
+}
+
+.summe strong { display: block; font-size: 1.3rem; }
+.summe .hinweis { color: #dfefea; }
+
+.arbeitsbereich {
+    display: grid;
+    align-items: start;
+    gap: 1rem;
+}
+
+.karte {
+    min-width: 0;
+    padding: clamp(1rem, 2.2vw, 1.65rem);
+    border: 1px solid var(--linie);
+    border-radius: var(--radius);
+    background: var(--flaeche);
+    box-shadow: 0 6px 20px #122d3909;
+}
+
+.felder {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8rem;
+    margin: 1rem 0;
+}
+
+.breit { grid-column: 1 / -1; }
+
+.stammdaten {
+    margin-top: .85rem;
+    padding: .65rem .8rem;
+    border: 1px solid var(--linie);
+    border-radius: .55rem;
+    background: #f2f7f6;
+}
+
+.stammdaten summary { font-size: .875rem; font-weight: 650; cursor: pointer; }
+
+label {
+    display: grid;
+    min-width: 0;
+    gap: .3rem;
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+input, select {
+    min-width: 0;
+    width: 100%;
+    min-height: 2.65rem;
+    padding: .45rem .65rem;
+    border: 1px solid #a5b9b9;
+    border-radius: .45rem;
+    background: #f8fbfa;
+    color: inherit;
+}
+
+.aktionen {
+    display: grid;
+    gap: .85rem;
+}
+
+.hinweis {
+    color: var(--gedaempft);
+    font-size: .875rem;
+}
+
+button {
+    min-height: 2.7rem;
+    padding: .55rem .95rem;
+    border: 0;
+    border-radius: .5rem;
+    background: var(--akzent);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button:hover { background: var(--akzent-dunkel); }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid var(--akzent); outline-offset: 3px; }
+
+.meldung {
+    margin-bottom: 1rem;
+    padding: .7rem .9rem;
+    border: 1px solid #c3e2d5;
+    border-radius: .55rem;
+    background: #e9f7f0;
+}
+
+.fehler {
+    border-color: #ecc7bf;
+    background: #fff0eb;
+    color: #7b281d;
+}
+
+.fehler ul { margin: .2rem 0; padding-left: 1.1rem; }
+
+.liste { margin-top: .9rem; }
+
+/* Auf schmalen Bildschirmen kann die Tabelle horizontal gescrollt werden. */
+.tabellenbereich {
+    overflow-x: auto;
+    border: 1px solid var(--linie);
+    border-radius: .55rem;
+}
+
+table { border-collapse: collapse; width: 100%; }
+
+th, td {
+    padding: .6rem .65rem;
+    border-bottom: 1px solid var(--linie);
+    text-align: left;
+}
+
+th {
+    background: #f2f7f6;
+    color: var(--gedaempft);
+    font-size: .82rem;
+}
+
+tbody tr:nth-child(even) { background: #f8fbfa; }
+tbody tr:last-child td { border-bottom: 0; }
+
+.zeit {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.taetigkeit { min-width: 9rem; overflow-wrap: anywhere; }
+.netto { color: var(--akzent-dunkel); font-weight: 700; }
+
+/* Auf breiten Bildschirmen stehen Formular und Buchungsliste nebeneinander. */
+@media (min-width: 68rem) {
+    .arbeitsbereich {
+        grid-template-columns: minmax(18rem, 23rem) minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+}

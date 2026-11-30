@@ -1,0 +1,47 @@
+# Portainer: Stacks > Add stack > Web editor. Name: wws.
+# Kopiere den Ordner wws vor dem Start per SMB auf die Debian-VM.
+# Trage WWS_DB_PASSWORT unter Environment variables ein.
+# phpMyAdmin erreichst du unter http://docker.local:8110/.
+
+services:
+  mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_DATABASE: wws
+      MARIADB_USER: wws_kurs
+      MARIADB_PASSWORD: "${WWS_DB_PASSWORT:?Datenbankpasswort fehlt}"
+    volumes:
+      # Hier speichert MariaDB die Tabellen und deine Änderungen dauerhaft.
+      - wws_daten:/var/lib/mysql
+      # MariaDB führt den Originaldump beim ersten Start mit leerem Volume aus.
+      - type: bind
+        source: /srv/docker/wws/sql/01-wws.sql
+        target: /docker-entrypoint-initdb.d/01-wws.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      start_period: 45s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  phpmyadmin:
+    image: phpmyadmin:5.2-apache
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: "3306"
+    ports:
+      # Links steht der Port auf Debian, rechts der HTTP-Port im Container.
+      - "8110:80"
+
+volumes:
+  wws_daten:
