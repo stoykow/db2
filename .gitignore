@@ -3,5 +3,8 @@
 .env.*
 !.env.example
 
+# Lokale Hinweise für die Pflege dieser Fassung
+/AGENTS.md
+
 # Originaldump aus den Kursunterlagen, den du für die Übung lokal ergänzt
 /wws/sql/01-wws.sql

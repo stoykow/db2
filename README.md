@@ -21,3 +21,14 @@ Du öffnest Portainer unter [docker.local:9443](https://docker.local:9443/). Fü
 | [Warenwirtschaft `wws`](wws/README.md) | Mit JOINs und Views arbeiten. Den Originaldump ergänzt du aus deinen Kursunterlagen. | `http://docker.local:8110/` |
 
 Die Beispiele sind für deine eigene Unterrichts-VM gedacht. Du kannst sie einzeln bereitstellen. Die Daten jedes Stacks bleiben in seinem eigenen Docker-Volume gespeichert.
+
+## Handouts zum Herunterladen
+
+| Handout | Word | PDF |
+|---|---|---|
+| Debian, Docker und Portainer einrichten | [DOCX](00-anleitung-debian-docker-portainer.docx) | [PDF](00-anleitung-debian-docker-portainer.pdf) |
+| SMB-Freigabe nachrüsten | [DOCX](01-samba-docker-freigabe-nachruesten.docx) | [PDF](01-samba-docker-freigabe-nachruesten.pdf) |
+| Die Speisekarte mit SQL pflegen | [DOCX](Speisekarte/02-handout-speisekarte.docx) | [PDF](Speisekarte/02-handout-speisekarte.pdf) |
+| SQL-Übungen mit der Speisekarte | [DOCX](Speisekarte/03-handout-uebungen.docx) | [PDF](Speisekarte/03-handout-uebungen.pdf) |
+| Wie PHP mit einer Datenbank arbeitet | [DOCX](PHP-Fundbuero/01-handout-php-und-datenbank.docx) | [PDF](PHP-Fundbuero/01-handout-php-und-datenbank.pdf) |
+| Warenwirtschaft in Portainer starten | [DOCX](wws/README.docx) | [PDF](wws/README.pdf) |

@@ -1,7 +1,7 @@
 ---
 lang: de-DE
-title: "Warenwirtschaft in Portainer starten"
-subtitle: "Praxis zu den Originalfolien von Tag 05"
+title: "Warenwirtschaft starten"
+subtitle: "Portainer-Praxis zu Tag 05"
 module: "Datenbanken und SQL 2"
 toc: false
 ---

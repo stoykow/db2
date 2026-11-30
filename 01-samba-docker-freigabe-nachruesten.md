@@ -1,7 +1,7 @@
 ---
 lang: de-DE
-title: "SMB-Freigabe für Docker-Projekte nachrüsten"
-subtitle: "Projektdateien vom Windows-Explorer aus bearbeiten"
+title: "SMB für Docker einrichten"
+subtitle: "Dateien im Windows-Explorer bearbeiten"
 module: "Datenbanken und SQL 2"
 toc: false
 ---

@@ -1,6 +1,6 @@
 ---
 lang: de-DE
-title: "Wie PHP mit einer Datenbank arbeitet"
+title: "PHP und MariaDB im Zusammenspiel"
 subtitle: "Praxisbeispiel PHP-Fundbüro"
 module: "Datenbanken und SQL 2"
 toc: false
