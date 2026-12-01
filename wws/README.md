@@ -51,7 +51,7 @@ Falls der Stack beim Start meldet, dass der Dateipfad fehlt, prüfe zuerst den O
 
 ## Optionales Cron-Backup im Stack
 
-Auf den Originalfolien 17 bis 20 löst ein Zeitplan die Sicherung aus. Im Docker-Labor übernimmt das der Container `backup`. Der Cron-Dienst darin startet **jede Stunde zur vollen Stunde** den Befehl `mariadb-dump`. Der Container erreicht die Datenbank über den internen Dienstnamen `mariadb`. Der fertige SQL-Dump liegt auf Debian unter `/srv/docker/wws/backup` und ist per SMB unter `\\docker.local\docker\wws\backup` erreichbar.
+Auf den Originalfolien 17 bis 20 löst ein Zeitplan die Sicherung aus. Im Docker-Labor erstellt der Container `backup` **bei jedem Start einmal eine Sicherung**. Danach löst der Cron-Dienst **jede Stunde zur vollen Stunde** eine weitere Sicherung aus. Der Container erreicht die Datenbank über den internen Dienstnamen `mariadb`. Der fertige SQL-Dump liegt auf Debian unter `/srv/docker/wws/backup` und ist per SMB unter `\\docker.local\docker\wws\backup` erreichbar.
 
 ### Backup-Ordner im Windows-Explorer anlegen
 
@@ -107,14 +107,17 @@ Der Dienst verwendet das vorhandene `WWS_DB_PASSWORT` aus **Environment variable
         printf '%s\n' \
           '0 * * * * /usr/local/bin/wws-backup >>/proc/1/fd/1 2>&1' \
           > /etc/crontabs/root
+        if ! /usr/local/bin/wws-backup; then
+          echo 'Start-Backup fehlgeschlagen.' >&2
+        fi
         exec crond -f -l 8 -L /dev/stdout
 ```
 
-### Erste Sicherung abwarten oder sofort testen
+### Start-Backup prüfen
 
-Die erste automatische Sicherung läuft zur **nächsten vollen Stunde**, nachdem im Container die Pakete installiert sind und Cron läuft. Startet Cron beispielsweise um **10:17 Uhr**, wird das erste Backup um **11:00 Uhr** gestartet. Die VM und der Container müssen zu diesem Zeitpunkt laufen.
+Nach der Paketinstallation startet der Container das erste Backup. Wenn er zum Beispiel um **10:17 Uhr** bereit ist, sichert er sofort. Danach läuft Cron. Das nächste planmäßige Backup startet um **11:00 Uhr**, sofern die VM und der Container laufen. Bei einem Fehler beim Start-Backup findest du die Meldung in den **Logs** des Containers `backup`. Cron startet trotzdem und versucht die Sicherung zur nächsten vollen Stunde erneut.
 
-Für einen sofortigen Test öffne nach der Paketinstallation in Portainer die **Console** des Containers `backup` mit `/bin/sh`. Führe dort denselben Befehl aus, den Cron später startet.
+Öffne nach dem Containerstart den SMB-Ordner `backup` und prüfe, ob dort eine neue SQL-Datei liegt. Für eine zusätzliche manuelle Sicherung öffne in Portainer die **Console** des Containers `backup` mit `/bin/sh` und führe aus.
 
 ```sh
 /usr/local/bin/wws-backup
