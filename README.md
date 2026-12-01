@@ -23,6 +23,12 @@ Du öffnest Portainer unter [docker.local:9443](https://docker.local:9443/). Fü
 
 Die Beispiele sind für deine eigene Unterrichts-VM gedacht. Du kannst sie einzeln bereitstellen. Die Daten jedes Stacks bleiben in seinem eigenen Docker-Volume gespeichert.
 
+## Tag 08 CSV und Stored Procedure
+
+- [Praxisblatt zu CSV-Import, Export und Stored Procedure](wws/tag08/03-praxis-csv-import-und-procedure.md)
+- [CSV-Datei mit den fünf Messungen](wws/tag08/Dateien/usgs-beben-japan-2025-01.csv)
+- [SQL-Befehle in vier Blöcken](wws/tag08/01-sql-befehle.sql)
+
 ## Handouts zum Herunterladen
 
 | Handout | Word | PDF |
@@ -32,3 +38,4 @@ Die Beispiele sind für deine eigene Unterrichts-VM gedacht. Du kannst sie einze
 | SQL-Übungen mit der Speisekarte | [DOCX](Speisekarte/03-handout-uebungen.docx) | [PDF](Speisekarte/03-handout-uebungen.pdf) |
 | Wie PHP mit einer Datenbank arbeitet | [DOCX](PHP-Fundbuero/01-handout-php-und-datenbank.docx) | [PDF](PHP-Fundbuero/01-handout-php-und-datenbank.pdf) |
 | Warenwirtschaft in Portainer starten | [DOCX](wws/README.docx) | [PDF](wws/README.pdf) |
+| Tag 08 CSV importieren und SQL aufrufen | [DOCX](wws/tag08/03-praxis-csv-import-und-procedure.docx) | [PDF](wws/tag08/03-praxis-csv-import-und-procedure.pdf) |
