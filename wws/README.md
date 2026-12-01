@@ -53,11 +53,10 @@ Falls der Stack beim Start meldet, dass der Dateipfad fehlt, prüfe zuerst den O
 
 Auf den Originalfolien 17 bis 20 löst ein Zeitplan die Sicherung aus. Im Docker-Labor übernimmt das der Container `backup`. Der Cron-Dienst darin startet **jede Stunde zur vollen Stunde** den Befehl `mariadb-dump`. Der Container erreicht die Datenbank über den internen Dienstnamen `mariadb`. Der fertige SQL-Dump liegt auf Debian unter `/srv/docker/wws/backup` und ist per SMB unter `\\docker.local\docker\wws\backup` erreichbar.
 
-### Backup-Ordner auf Debian anlegen
+### Backup-Ordner im Windows-Explorer anlegen
 
-```bash
-sudo install -d -m 0755 /srv/docker/wws/backup
-```
+1. Öffne im Windows-Explorer `\\docker.local\docker\wws`.
+2. Erstelle darin den Ordner **`backup`**, bevor du den Stack in Portainer aktualisierst. Die Freigabe zeigt auf `/srv/docker`. Der neue Ordner liegt damit auf Debian unter `/srv/docker/wws/backup`.
 
 Der Dienst verwendet das vorhandene `WWS_DB_PASSWORT` aus **Environment variables** im Portainer-Stack. Compose übergibt den Wert dem Backup-Container als `MYSQL_PWD`. Das ist das Passwort für das Datenbankkonto `wws_kurs`. [MariaDB-Umgebungsvariablen](https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/configuring-mariadb/mariadb-environment-variables)
 
@@ -111,9 +110,11 @@ Der Dienst verwendet das vorhandene `WWS_DB_PASSWORT` aus **Environment variable
         exec crond -f -l 8 -L /dev/stdout
 ```
 
-### Sicherung im Unterricht sofort prüfen
+### Erste Sicherung abwarten oder sofort testen
 
-Warte, bis im Dienst `backup` die Pakete installiert sind. Öffne in Portainer seine **Console** mit `/bin/sh` und starte denselben Befehl, den Cron später ausführt.
+Die erste automatische Sicherung läuft zur **nächsten vollen Stunde**, nachdem im Container die Pakete installiert sind und Cron läuft. Startet Cron beispielsweise um **10:17 Uhr**, wird das erste Backup um **11:00 Uhr** gestartet. Die VM und der Container müssen zu diesem Zeitpunkt laufen.
+
+Für einen sofortigen Test öffne nach der Paketinstallation in Portainer die **Console** des Containers `backup` mit `/bin/sh`. Führe dort denselben Befehl aus, den Cron später startet.
 
 ```sh
 /usr/local/bin/wws-backup
