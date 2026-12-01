@@ -51,37 +51,19 @@ Falls der Stack beim Start meldet, dass der Dateipfad fehlt, prüfe zuerst den O
 
 ## Optionales Cron-Backup im Stack
 
-Auf den Originalfolien 17 bis 20 löst ein Zeitplan die Sicherung aus. Im Docker-Labor übernimmt das ein zusätzlicher Dienst namens `backup`. Cron startet darin täglich um **03:15 Uhr deutscher Zeit** den Befehl `mariadb-dump`. Der Container erreicht die Datenbank über den internen Dienstnamen `mariadb`. Der fertige SQL-Dump liegt auf Debian unter `/srv/docker/wws/backup` und ist in der eingerichteten SMB-Freigabe unter `\\docker.local\docker\wws\backup` erreichbar.
+Auf den Originalfolien 17 bis 20 löst ein Zeitplan die Sicherung aus. Im Docker-Labor übernimmt das der Container `backup`. Der Cron-Dienst darin startet **jede Stunde zur vollen Stunde** den Befehl `mariadb-dump`. Der Container erreicht die Datenbank über den internen Dienstnamen `mariadb`. Der fertige SQL-Dump liegt auf Debian unter `/srv/docker/wws/backup` und ist per SMB unter `\\docker.local\docker\wws\backup` erreichbar.
 
-### Ordner und login.cnf vorbereiten
-
-Führe auf Debian aus.
+### Backup-Ordner auf Debian anlegen
 
 ```bash
 sudo install -d -m 0755 /srv/docker/wws/backup
-sudo install -d -m 0700 /srv/wws-backup
-sudo nano /srv/wws-backup/login.cnf
 ```
 
-Trage in die neue Datei diese Zeilen ein. Ersetze den Platzhalter in den Anführungszeichen durch das aktuelle Passwort von `wws_kurs` aus `WWS_DB_PASSWORT`.
-
-```ini
-[client]
-host=mariadb
-protocol=tcp
-user=wws_kurs
-password="DEIN-AKTUELLES-DATENBANKPASSWORT"
-```
-
-Speichere mit **Strg + O**, **Enter**, **Strg + X**. Schränke den Zugriff anschließend ein. `login.cnf` enthält das Passwort im Klartext und bleibt außerhalb der SMB-Freigabe.
-
-```bash
-sudo chmod 0600 /srv/wws-backup/login.cnf
-```
+Der Dienst verwendet das vorhandene `WWS_DB_PASSWORT` aus **Environment variables** im Portainer-Stack. Compose übergibt den Wert dem Backup-Container als `MYSQL_PWD`. Das ist das Passwort für das Datenbankkonto `wws_kurs`. [MariaDB-Umgebungsvariablen](https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/configuring-mariadb/mariadb-environment-variables)
 
 ### Backup-Dienst in Portainer ergänzen
 
-Öffne **Stacks → wws → Editor**. Füge den folgenden Block direkt **vor** der letzten, nicht eingerückten Zeile `volumes:` ein. Die Zeile `backup:` steht mit zwei Leerzeichen auf derselben Ebene wie `mariadb:` und `phpmyadmin:`. Klicke anschließend auf **Update the stack**.
+Öffne **Stacks → wws → Editor**. Füge den folgenden Block direkt **vor** der letzten, nicht eingerückten Zeile `volumes:` ein. Die Zeile `backup:` steht mit zwei Leerzeichen auf derselben Ebene wie `mariadb:` und `phpmyadmin:`. Falls es schon einen Dienst `backup` gibt, ersetze seinen Block. Klicke auf **Update the stack**.
 
 ```yaml
   backup:
@@ -92,13 +74,8 @@ sudo chmod 0600 /srv/wws-backup/login.cnf
         condition: service_healthy
     environment:
       TZ: Europe/Berlin
+      MYSQL_PWD: "${WWS_DB_PASSWORT:?Datenbankpasswort fehlt}"
     volumes:
-      - type: bind
-        source: /srv/wws-backup/login.cnf
-        target: /run/secrets/wws-login.cnf
-        read_only: true
-        bind:
-          create_host_path: false
       - type: bind
         source: /srv/docker/wws/backup
         target: /backup
@@ -117,7 +94,8 @@ sudo chmod 0600 /srv/wws-backup/login.cnf
         tmp=$$(mktemp "/backup/.wws-$$stamp-XXXXXX")
         trap 'rm -f -- "$$tmp"' EXIT
         trap 'exit 1' HUP INT TERM
-        mariadb-dump --defaults-file=/run/secrets/wws-login.cnf \
+        mariadb-dump --no-defaults --host=mariadb --protocol=tcp \
+          --user=wws_kurs \
           --single-transaction --quick --no-tablespaces \
           --routines --events --triggers --databases wws > "$$tmp"
         test -s "$$tmp"
@@ -128,7 +106,7 @@ sudo chmod 0600 /srv/wws-backup/login.cnf
         SH
         chmod 0755 /usr/local/bin/wws-backup
         printf '%s\n' \
-          '15 3 * * * /usr/local/bin/wws-backup >>/proc/1/fd/1 2>&1' \
+          '0 * * * * /usr/local/bin/wws-backup >>/proc/1/fd/1 2>&1' \
           > /etc/crontabs/root
         exec crond -f -l 8 -L /dev/stdout
 ```
@@ -142,11 +120,11 @@ Warte, bis im Dienst `backup` die Pakete installiert sind. Öffne in Portainer s
 ls -lh /backup
 ```
 
-Im Windows-Explorer erscheint eine Datei wie `wws-2026-12-01_03-15-00-ABC123.sql`. Ein Datum und eine Uhrzeit zeigen, wann sie entstanden ist. Bei einem fehlgeschlagenen Dump bleibt keine fertige `.sql`-Datei zurück. Prüfe bei einem Verbindungsfehler das Datenbankpasswort in `login.cnf` und bei einem geplanten Lauf die **Logs** des Containers `backup`. Der erste Paketdownload braucht Internetzugang.
+Im Windows-Explorer erscheint eine Datei wie `wws-2026-12-01_10-00-00-ABC123.sql`. Ein Datum und eine Uhrzeit zeigen, wann sie entstanden ist. Bei einem fehlgeschlagenen Dump bleibt keine fertige `.sql`-Datei zurück. Prüfe bei einem Verbindungsfehler den Wert von `WWS_DB_PASSWORT` in Portainer und bei einem geplanten Lauf die **Logs** des Containers `backup`. Der erste Paketdownload braucht Internetzugang.
 
 Der Dump enthält Tabellen, Daten, Views, Trigger, gespeicherte Prozeduren und vorhandene Events aus `wws`. Das Konto `wws_kurs` hat dafür Rechte auf der Datenbank `wws`. Datenbankkonten und globale Rechte sind bei MariaDB separat hinterlegt. [Optionen von mariadb-dump](https://mariadb.com/docs/server/clients-and-utilities/backup-restore-and-import-clients/mariadb-dump)
 
-**Für die Erklärung.** Die Datei `login.cnf` enthält die Verbindungsdaten, `mariadb-dump` schreibt die SQL-Datei und Cron übernimmt den Start nach Zeitplan. Die beiden Dollarzeichen im YAML erhalten das Dollarzeichen für die Shell im Container. [Docker-Compose-Interpolation](https://docs.docker.com/reference/compose-file/interpolation/) · [Alpine-Paketindex für den MariaDB-Client](https://pkgs.alpinelinux.org/packages?name=mariadb-client&branch=v3.24&arch=x86_64)
+**Für die Erklärung.** Der Zeitplan läuft im Container. `0 * * * *` bedeutet Minute 0 jeder Stunde. `mariadb-dump` schreibt die SQL-Datei. Die beiden Dollarzeichen im YAML erhalten das Dollarzeichen für die Shell im Container. [Docker-Compose-Interpolation](https://docs.docker.com/reference/compose-file/interpolation/) · [Alpine-Paketindex für den MariaDB-Client](https://pkgs.alpinelinux.org/packages?name=mariadb-client&branch=v3.24&arch=x86_64)
 
 ## Benutzer und Rechte üben
 
