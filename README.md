@@ -19,7 +19,7 @@ Du öffnest Portainer unter [docker.local:9443](https://docker.local:9443/). Fü
 | [Mitarbeiter-Login](Mitarbeiter-Login/README.md) | Mitarbeitende anlegen, bearbeiten, archivieren und wiederherstellen | `http://docker.local:8095/` |
 | [Zeiterfassung](Zeiterfassung/README.md) | Mitarbeitende, Tätigkeiten und Zeitbuchungen miteinander verknüpfen | `http://docker.local:8100/` |
 | [PHP-Fundbüro](PHP-Fundbuero/README.md) | Schritt für Schritt verfolgen, wie eine Formulareingabe in MariaDB landet | `http://docker.local:8105/`, phpMyAdmin `8106` |
-| [Warenwirtschaft `wws`](wws/README.md) | Mit JOINs und Views arbeiten. Den Originaldump ergänzt du aus deinen Kursunterlagen. | `http://docker.local:8110/` |
+| [Warenwirtschaft `wws`](wws/README.md) | Mit JOINs und Views arbeiten. Bei Bedarf ein [Cron-Backup einrichten](wws/README.md#optionales-cron-backup-im-stack). | `http://docker.local:8110/` |
 
 Die Beispiele sind für deine eigene Unterrichts-VM gedacht. Du kannst sie einzeln bereitstellen. Die Daten jedes Stacks bleiben in seinem eigenen Docker-Volume gespeichert.
 
