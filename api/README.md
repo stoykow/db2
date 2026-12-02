@@ -13,11 +13,11 @@ PHP liest zehn Witze aus MariaDB. Beim Aufruf im Browser wählst du, welche Zeil
 ## Den Stack in Portainer starten
 
 1. Lade das Repository über **Code → Download ZIP** herunter und entpacke es. Kopiere `api/html` und `api/sql` nach `\\docker.local\docker\api`. Nutze bei Bedarf den Namen deiner VM statt `docker.local`. [Hilfe zur SMB-Freigabe](../00-anleitung-debian-docker-portainer.md#smb-freigabe-einrichten)
-2. Prüfe die Pfade auf der Debian-VM. Docker nutzt sie für die beiden Container.
+2. Prüfe im Windows-Explorer, ob die beiden Dateien unter diesen SMB-Pfaden liegen.
 
 ```text
-/srv/docker/api/html/index.php
-/srv/docker/api/sql/01-witze.sql
+\\docker.local\docker\api\html\index.php
+\\docker.local\docker\api\sql\01-witze.sql
 ```
 
 3. Öffne Portainer im Browser unter `https://docker.local:9443/`. Wähle **Stacks → Add stack → Web editor**. Nenne den Stack `api` und kopiere den Inhalt der Stack-Datei in den Editor. [Stack-Datei öffnen](stack.yaml)
