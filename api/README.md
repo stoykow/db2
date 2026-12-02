@@ -25,8 +25,6 @@ PHP liest zehn Witze aus MariaDB. Beim Aufruf im Browser wählst du, welche Zeil
 
 Beim ersten Start legt MariaDB die Tabelle `witze` an und importiert zehn Einträge. PHP richtet den Datenbanktreiber ein. Warte, bis die Datenbank **healthy** ist und der Webcontainer in den Logs den Apache-Start meldet. [MariaDB-Erststart](https://mariadb.com/docs/server/server-management/automated-mariadb-deployment-and-administration/docker-and-mariadb/mariadb-server-docker-official-image-environment-variables)
 
-**Stack läuft schon?** Ersetze in der SMB-Freigabe im Ordner `api/html` die Datei `index.php` durch die neue Fassung und lade die API-Adresse neu. [Aktuelles PHP-Skript](html/index.php)
-
 ## Die API im Browser aufrufen
 
 Die Basisadresse lautet `http://docker.local:8115`. Hänge die folgenden Pfade an diese Adresse an. Mit `id` wählst du einen Witz und mit `typ` das Ausgabeformat. Ohne `typ` bekommst du JSON.
