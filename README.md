@@ -20,7 +20,7 @@ Du öffnest Portainer unter [docker.local:9443](https://docker.local:9443/). Fü
 | [Zeiterfassung](Zeiterfassung/README.md) | Mitarbeitende, Tätigkeiten und Zeitbuchungen miteinander verknüpfen | `http://docker.local:8100/` |
 | [PHP-Fundbüro](PHP-Fundbuero/README.md) | Schritt für Schritt verfolgen, wie eine Formulareingabe in MariaDB landet | `http://docker.local:8105/`, phpMyAdmin `8106` |
 | [Warenwirtschaft `wws`](wws/README.md) | [JOIN-Übungen mit Lösungen](wws/01-join-aufgaben-mit-loesungen.md) bearbeiten und bei Bedarf ein [Cron-Backup einrichten](wws/README.md#optionales-cron-backup-im-stack). | `http://docker.local:8110/` |
-| [Witze-API](api/README.md) | Mit PHP zehn Witze aus MariaDB lesen und als JSON abrufen | `http://docker.local:8115/` |
+| [Witze-API](api/README.md) | Mit PHP zehn Witze aus MariaDB als JSON, XML oder CSV abrufen | `http://docker.local:8115/` |
 
 Die Beispiele sind für deine eigene Unterrichts-VM gedacht. Du kannst sie einzeln bereitstellen. Die Daten jedes Stacks bleiben in seinem eigenen Docker-Volume gespeichert.
 

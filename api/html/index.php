@@ -2,17 +2,72 @@
 
 declare(strict_types=1);
 
-// Die API liefert strukturierte Daten, die der Browser als JSON anzeigt.
-function antwort(int $status, array $daten): void
+// JSON ist das Standardformat und wird auch für Fehlermeldungen verwendet.
+function jsonAntwort(int $status, array $daten): void
 {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($daten, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 }
 
+// Beide Abfragen liefern ihre Zeilen an dieselbe Formatierung.
+function witzeAusgeben(array $witze, string $typ, bool $einzeln): void
+{
+    if ($typ === 'xml') {
+        header('Content-Type: application/xml; charset=utf-8');
+        $xml = new XMLWriter();
+        $xml->openMemory();
+        $xml->setIndent(true);
+        $xml->startDocument('1.0', 'UTF-8');
+
+        if (!$einzeln) {
+            $xml->startElement('witze');
+            $xml->writeAttribute('anzahl', (string) count($witze));
+        }
+
+        foreach ($witze as $witz) {
+            $xml->startElement('witz');
+            $xml->writeElement('id', (string) $witz['id']);
+            $xml->writeElement('frage', $witz['frage']);
+            $xml->writeElement('pointe', $witz['pointe']);
+            $xml->endElement();
+        }
+
+        $xml->endDocument();
+        echo $xml->outputMemory();
+        return;
+    }
+
+    if ($typ === 'csv') {
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="witze.csv"');
+        $ausgabe = fopen('php://output', 'w');
+        fputcsv($ausgabe, ['id', 'frage', 'pointe'], ',', '"', '', "\r\n");
+
+        foreach ($witze as $witz) {
+            fputcsv($ausgabe, [$witz['id'], $witz['frage'], $witz['pointe']], ',', '"', '', "\r\n");
+        }
+
+        fclose($ausgabe);
+        return;
+    }
+
+    $daten = $einzeln ? $witze[0] : ['anzahl' => count($witze), 'witze' => $witze];
+    jsonAntwort(200, $daten);
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     header('Allow: GET');
-    antwort(405, ['fehler' => 'Diese API nimmt GET-Anfragen an.']);
+    jsonAntwort(405, ['fehler' => 'Diese API nimmt GET-Anfragen an.']);
+    return;
+}
+
+$typ = $_GET['typ'] ?? '';
+if ($typ === '') {
+    $typ = 'json';
+}
+if (!in_array($typ, ['json', 'xml', 'csv'], true)) {
+    jsonAntwort(400, ['fehler' => 'Erlaubte Werte für typ sind json, xml und csv.']);
     return;
 }
 
@@ -21,7 +76,7 @@ $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
     'options' => ['min_range' => 1],
 ]);
 if ($id === false) {
-    antwort(400, ['fehler' => 'Die ID muss eine positive ganze Zahl sein.']);
+    jsonAntwort(400, ['fehler' => 'Die ID muss eine positive ganze Zahl sein.']);
     return;
 }
 
@@ -43,7 +98,7 @@ try {
         $witze = $datenbank->query(
             'SELECT id, frage, pointe FROM witze ORDER BY id'
         )->fetchAll();
-        antwort(200, ['anzahl' => count($witze), 'witze' => $witze]);
+        witzeAusgeben($witze, $typ, false);
         return;
     }
 
@@ -56,12 +111,12 @@ try {
     $witz = $abfrage->fetch();
 
     if ($witz === false) {
-        antwort(404, ['fehler' => 'Zu dieser ID gibt es keinen Witz.']);
+        jsonAntwort(404, ['fehler' => 'Zu dieser ID gibt es keinen Witz.']);
         return;
     }
 
-    antwort(200, $witz);
+    witzeAusgeben([$witz], $typ, true);
 } catch (PDOException $fehler) {
     error_log('Witze-API: Datenbankfehler ' . $fehler->getCode());
-    antwort(503, ['fehler' => 'Die Datenbank ist gerade nicht verfügbar.']);
+    jsonAntwort(503, ['fehler' => 'Die Datenbank ist gerade nicht verfügbar.']);
 }
