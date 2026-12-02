@@ -1,0 +1,60 @@
+# Portainer: Stacks > Add stack > Web editor, Name: api.
+# Kopiere vorher die Ordner html und sql nach /srv/docker/api.
+
+services:
+  web:
+    image: php:8.4-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8115:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: witze_api
+      DB_USER: witze_app
+      DB_PASSWORD: "${API_DB_PASSWORT:?Datenbankpasswort fehlt}"
+    volumes:
+      - type: bind
+        source: /srv/docker/api/html
+        target: /var/www/html
+        read_only: true
+        bind:
+          create_host_path: false
+    command:
+      - sh
+      - -ec
+      - |
+        if ! php -m | grep -qx pdo_mysql; then
+          docker-php-ext-install pdo_mysql
+        fi
+        exec apache2-foreground
+
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_DATABASE: witze_api
+      MARIADB_USER: witze_app
+      MARIADB_PASSWORD: "${API_DB_PASSWORT:?Datenbankpasswort fehlt}"
+    volumes:
+      - witze_daten:/var/lib/mysql
+      - type: bind
+        source: /srv/docker/api/sql/01-witze.sql
+        target: /docker-entrypoint-initdb.d/01-witze.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 45s
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  witze_daten:
