@@ -21,6 +21,7 @@ Du öffnest Portainer unter [docker.local:9443](https://docker.local:9443/). Fü
 | [PHP-Fundbüro](PHP-Fundbuero/README.md) | Schritt für Schritt verfolgen, wie eine Formulareingabe in MariaDB landet | `http://docker.local:8105/`, phpMyAdmin `8106` |
 | [Warenwirtschaft `wws`](wws/README.md) | [JOIN-Übungen mit Lösungen](wws/01-join-aufgaben-mit-loesungen.md) bearbeiten und bei Bedarf ein [Cron-Backup einrichten](wws/README.md#optionales-cron-backup-im-stack). | `http://docker.local:8110/` |
 | [Witze-API](api/README.md) | Mit PHP zehn Witze aus MariaDB als JSON, XML oder CSV abrufen | `http://docker.local:8115/` |
+| [NoSQL mit MongoDB](NoSQL/README.md) | Artikeldokumente anlegen, abfragen und ändern | Portainer → Containers → Console |
 
 Die Beispiele sind für deine eigene Unterrichts-VM gedacht. Du kannst sie einzeln bereitstellen. Die Daten jedes Stacks bleiben in seinem eigenen Docker-Volume gespeichert.
 
@@ -41,3 +42,4 @@ Die Beispiele sind für deine eigene Unterrichts-VM gedacht. Du kannst sie einze
 | Warenwirtschaft in Portainer starten | [DOCX](wws/README.docx) | [PDF](wws/README.pdf) |
 | Tag 08 CSV importieren und SQL aufrufen | [DOCX](wws/tag08/03-praxis-csv-import-und-procedure.docx) | [PDF](wws/tag08/03-praxis-csv-import-und-procedure.pdf) |
 | Witze per API abrufen | [DOCX](api/README.docx) | [PDF](api/README.pdf) |
+| Artikel in MongoDB | [DOCX](NoSQL/README.docx) | [PDF](NoSQL/README.pdf) |
