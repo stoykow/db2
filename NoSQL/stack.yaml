@@ -2,10 +2,42 @@ services:
   mongodb:
     image: mongo:8.0
     restart: unless-stopped
-    # Die Übung läuft in der Konsole dieses Containers.
+    # MongoDB hört im gemeinsamen Netzwerk nur auf der Loopback-Adresse.
     command: ["mongod", "--bind_ip", "127.0.0.1"]
+    ports:
+      # DbGate teilt dieses Netzwerk. Seine Weboberfläche läuft auf Port 3000.
+      - "8120:3000"
     volumes:
       - mongodb_data:/data/db
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --host
+        - 127.0.0.1
+        - --quiet
+        - --eval
+        - "quit(db.runCommand({ ping: 1 }).ok === 1 ? 0 : 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  dbgate:
+    image: dbgate/dbgate:7.3.7-alpine
+    restart: unless-stopped
+    network_mode: "service:mongodb"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+        restart: true
+    environment:
+      LOGIN: kurs
+      PASSWORD: "${DBGATE_PASSWORT:?Bitte ein DbGate-Passwort setzen}"
+      CONNECTIONS: labor
+      LABEL_labor: "MongoDB Unterricht"
+      ENGINE_labor: "mongo@dbgate-plugin-mongo"
+      URL_labor: "mongodb://127.0.0.1:27017/db2_nosql"
+      DATABASE_labor: db2_nosql
 
 volumes:
   mongodb_data:
