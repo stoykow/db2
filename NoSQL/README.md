@@ -110,6 +110,51 @@ Beim ersten Lauf auf dem Ausgangsbestand findest du `matchedCount: 1` und `modif
 
 **Abgabe.** Reiche deine Befehle und die Ergebnisse vor und nach der Änderung ein. Wenn du heute auf der Trainer-VM zuschaust, notiere deine Befehle und die erwarteten Ergebnisse für den eigenen Durchlauf.
 
+## Lösungen zur Selbstlernphase
+
+Führe die Befehle der Reihe nach in der MongoDB-Shell in der Datenbank `db2_nosql` aus. Die erwarteten Ergebnisse beziehen sich auf die Beispieldaten aus diesem Praxisblatt.
+
+### Lösung 1. Artikel einfügen
+
+```javascript
+db.artikel.insertOne({
+  _id: "A300",
+  name: "Tastatur",
+  preis: 49.90,
+  merkmale: { layout: "DE" }
+})
+db.artikel.findOne({ _id: "A300" })
+```
+
+`findOne` zeigt die Tastatur mit dem Preis `49.9` und dem Layout `DE`. Falls `A300` bereits gespeichert ist, führe direkt den Kontrollaufruf aus und prüfe das Layout.
+
+### Lösung 2. Nach Preis und Layout filtern
+
+```javascript
+db.artikel.find({
+  preis: { $lt: 50 },
+  "merkmale.layout": "DE"
+}).toArray()
+```
+
+Beide Bedingungen müssen erfüllt sein. In der Ergebnisliste steht im Übungsbestand nur `A300`, denn die Tastatur kostet weniger als 50 und hat das Layout `DE`.
+
+### Lösung 3. Layout ändern und prüfen
+
+```javascript
+db.artikel.updateOne(
+  { _id: "A300" },
+  { $set: { "merkmale.layout": "US" } }
+)
+db.artikel.findOne({ _id: "A300" })
+```
+
+`$set` ändert das Feld `layout` innerhalb von `merkmale`. Der Kontrollaufruf zeigt jetzt `merkmale: { layout: "US" }`. Führe die Abfrage aus Lösung 2 erneut aus. Im Übungsbestand erscheint nun die leere Liste `[]`.
+
+### Lösung 4. Datenmodell begründen
+
+Artikeldokumente können je nach Produkt unterschiedliche Merkmale speichern, etwa die Kabellänge beim Kabel oder das Layout bei der Tastatur. Rechnungen und Belege passen gut zu relationalen Tabellen, weil sich Rechnungen, Kunden und Positionen über Schlüssel eindeutig verknüpfen lassen.
+
 ## Wenn beim Einfügen das Feld `0` auftaucht
 
 `insertOne({ … })` speichert ein einzelnes Dokument. Für eine Liste mit mehreren Dokumenten verwendest du `insertMany([{ … }, { … }])`.
