@@ -119,6 +119,26 @@ Beim ersten Lauf auf dem Ausgangsbestand findest du `matchedCount: 1` und `modif
 
 **Abgabe.** Reiche deine Befehle und die Ergebnisse vor und nach der Änderung ein. Wenn du heute auf der Trainer-VM zuschaust, notiere deine Befehle und die erwarteten Ergebnisse für den eigenen Durchlauf.
 
+## Wenn beim Einfügen das Feld `0` auftaucht
+
+`insertOne({ … })` speichert ein einzelnes Dokument. Für eine Liste mit mehreren Dokumenten verwendest du `insertMany([{ … }, { … }])`.
+
+Steht nach `insertOne` in der Ausgabe ein Feld `0`, wurden um das Dokument wahrscheinlich zusätzlich eckige Klammern gesetzt. Die Artikel-ID `A300` kann dann unter `0` stehen. Außen hat der Eintrag eine eigene `_id` vom Typ `ObjectId`.
+
+**Falschen Eintrag finden.** Suche nach der Artikel-ID innerhalb des Feldes `0`. In der Ausgabe siehst du die äußere `_id`.
+
+```javascript
+db.artikel.find({ "0._id": "A300" })
+```
+
+**Genau diesen Eintrag löschen.** Kopiere die Zeichenfolge aus der äußeren `ObjectId` des fehlerhaften Eintrags. Ersetze den Platzhalter in diesem Befehl durch diese Zeichenfolge.
+
+```javascript
+db.artikel.deleteOne({ _id: ObjectId("DEINE_OBJECT_ID") })
+```
+
+Wenn `deletedCount: 1` erscheint, wurde genau dieses Dokument gelöscht. Prüfe mit der ersten Abfrage, ob der fehlerhafte Eintrag verschwunden ist. Einen bereits korrekt gespeicherten Artikel kannst du mit `db.artikel.findOne({ _id: "A300" })` aufrufen.
+
 ## Quellen und Hilfsmittel
 
 - [Offizielles MongoDB-Docker-Image](https://hub.docker.com/_/mongo), [Dokumente einfügen](https://www.mongodb.com/docs/v8.0/tutorial/insert-documents/) und [Dokumente mit mongosh ändern](https://www.mongodb.com/docs/mongodb-shell/crud/update/).
