@@ -38,6 +38,8 @@ db.runCommand({ ping: 1 })
 
 Wenn die Verbindung direkt nach dem Start abgelehnt wird, warte kurz und führe den Startbefehl für `mongosh` erneut aus. Wenn der Container beendet ist, öffne in Portainer seine **Logs** und gib die Fehlermeldung im Kurschat weiter.
 
+Kopiere aus den Beispielen nur den Befehl. In einem Konsolenmitschnitt gehören `db2_nosql>` und `|` zur Anzeige der Shell. Das Zeichen `|` zeigt an, dass die Eingabe noch weitergeht. Mit **Strg+C** brichst du eine unvollständige Eingabe ab.
+
 ## Gemeinsam zwei Artikel speichern
 
 Wähle die Übungsdatenbank in der MongoDB-Shell.
@@ -67,7 +69,7 @@ db.artikel.insertMany([
 ])
 ```
 
-Die Ausgabe enthält die beiden IDs `A100` und `A200`. Wenn nach erneutem Kopieren eine Meldung mit `duplicate key` erscheint, prüfe zuerst mit der folgenden Abfrage, welche Dokumente schon gespeichert sind.
+Die Ausgabe enthält die beiden IDs `A100` und `A200`. In `insertedIds: { '0': 'A100', '1': 'A200' }` sind `0` und `1` die Positionen in der eingefügten Liste. Bei `E11000 duplicate key` ist die angegebene `_id` bereits vergeben. Prüfe mit der folgenden Abfrage, welche Dokumente schon gespeichert sind.
 
 ```javascript
 db.artikel.find({}).sort({ _id: 1 })
@@ -86,6 +88,8 @@ db.artikel.find({
 ```
 
 Der Punkt führt in das verschachtelte Objekt. `$gte` bedeutet „größer oder gleich“. Im Ausgangsbestand liefert die Abfrage das **Netzwerkkabel A200** mit fünf Metern.
+
+`find` eignet sich für alle Treffer. `findOne` liefert höchstens ein passendes Dokument und gibt `null` zurück, wenn keins passt. Wenn du einen bestimmten Artikel prüfen möchtest, suche nach seiner eindeutigen `_id`.
 
 ## Einen Preis ändern und danach prüfen
 
@@ -149,11 +153,94 @@ db.artikel.updateOne(
 db.artikel.findOne({ _id: "A300" })
 ```
 
-`$set` ändert das Feld `layout` innerhalb von `merkmale`. Der Kontrollaufruf zeigt jetzt `merkmale: { layout: "US" }`. Führe die Abfrage aus Lösung 2 erneut aus. Im Übungsbestand erscheint nun die leere Liste `[]`.
+`$set` ändert das Feld `layout` innerhalb von `merkmale`. Der Kontrollaufruf zeigt jetzt `merkmale: { layout: "US" }`. Führe die Abfrage aus Lösung 2 erneut aus. Im Übungsbestand erscheint die leere Liste `[]`. Wenn du eine weitere Tastatur wie `A301` mit dem Layout `DE` angelegt hast, kann sie weiterhin erscheinen.
 
 ### Lösung 4. Datenmodell begründen
 
 Artikeldokumente können je nach Produkt unterschiedliche Merkmale speichern, etwa die Kabellänge beim Kabel oder das Layout bei der Tastatur. Rechnungen und Belege passen gut zu relationalen Tabellen, weil sich Rechnungen, Kunden und Positionen über Schlüssel eindeutig verknüpfen lassen.
+
+## Zusatzpraxis mit einem Testartikel
+
+Mit der Testtastatur `A400` kannst du Felder ändern, ergänzen und entfernen. Lege sie in `db2_nosql` einmal an. Falls du `A400` schon angelegt hast, prüfe den vorhandenen Eintrag mit `db.artikel.findOne({ _id: "A400" })` und beginne beim Ändern des Layouts.
+
+```javascript
+db.artikel.insertOne({
+  _id: "A400",
+  name: "Testtastatur",
+  preis: 49.90,
+  merkmale: { layout: "DE" }
+})
+```
+
+### Das Layout mit `$set` ändern
+
+```javascript
+db.artikel.updateOne(
+  { _id: "A400" },
+  { $set: { "merkmale.layout": "US" } }
+)
+db.artikel.findOne({ _id: "A400" })
+```
+
+Der Feldpfad `"merkmale.layout"` führt zu `layout` innerhalb von `merkmale`. Der Kontrollaufruf zeigt nun das Layout `US`. Andere Merkmale bleiben erhalten.
+
+### Ein einzelnes Feld mit `$unset` entfernen
+
+```javascript
+db.artikel.updateOne(
+  { _id: "A400" },
+  { $unset: { "merkmale.layout": "" } }
+)
+db.artikel.findOne({ _id: "A400" })
+```
+
+`$unset` entfernt das Feld `layout`. Die leere Zeichenfolge `""` ist hier ein Platzhalter. Beim frisch angelegten Testartikel bleibt `merkmale: {}` übrig. Enthält `merkmale` weitere Felder, bleiben sie erhalten.
+
+Wenn `matchedCount: 1` und `modifiedCount: 0` erscheinen, hat MongoDB den Artikel gefunden und keine Änderung vorgenommen. Prüfe, ob das Feld bereits fehlt oder der Pfad falsch geschrieben ist, etwa `merkmal.layout` statt `merkmale.layout`.
+
+### Die ganze Gruppe entfernen und neue Felder anlegen
+
+```javascript
+db.artikel.updateOne(
+  { _id: "A400" },
+  { $unset: { merkmale: "" } }
+)
+db.artikel.findOne({ _id: "A400" })
+```
+
+Jetzt fehlt die gesamte Gruppe `merkmale`. Setze anschließend zwei neue Felder. MongoDB legt die Gruppe dabei automatisch wieder an.
+
+```javascript
+db.artikel.updateOne(
+  { _id: "A400" },
+  {
+    $set: {
+      "merkmale.farbe": "Schwarz",
+      "merkmale.numpad": true
+    }
+  }
+)
+db.artikel.findOne({ _id: "A400" })
+```
+
+Die Ausgabe enthält `merkmale: { farbe: 'Schwarz', numpad: true }`. Der Wert `true` ist ein Wahrheitswert und wird ohne Anführungszeichen geschrieben.
+
+### Den Testartikel mit `deleteOne` löschen
+
+Prüfe zuerst, welches Dokument du mit dem Filter auswählst.
+
+```javascript
+db.artikel.findOne({ _id: "A400" })
+```
+
+Wenn das dein Testartikel ist, verwende beim Löschen denselben Filter. Ein leerer Filter `{}` kann einen anderen Artikel treffen.
+
+```javascript
+db.artikel.deleteOne({ _id: "A400" })
+db.artikel.findOne({ _id: "A400" })
+```
+
+`deletedCount: 1` bestätigt das Löschen. Der anschließende Kontrollaufruf gibt `null` zurück. Die anderen Artikel bleiben in der Sammlung.
 
 ## Wenn beim Einfügen das Feld `0` auftaucht
 
@@ -191,5 +278,6 @@ In der Ausgabe soll nun `merkmale: { diagonalZoll: 27 }` stehen. DbGate und die 
 ## Quellen und Hilfsmittel
 
 - [Offizielles MongoDB-Docker-Image](https://hub.docker.com/_/mongo), [Dokumente einfügen](https://www.mongodb.com/docs/v8.0/tutorial/insert-documents/) und [Dokumente mit mongosh ändern](https://www.mongodb.com/docs/mongodb-shell/crud/update/).
+- [Felder entfernen mit `$unset`](https://www.mongodb.com/docs/v8.0/reference/operator/update/unset/) und [Dokumente gezielt löschen](https://www.mongodb.com/docs/v8.0/reference/method/db.collection.deleteOne/).
 - [DbGate-Dokumentation](https://docs.dbgate.io/dbgate/) und [DbGate-Anmeldung und vorkonfigurierte Verbindungen](https://docs.dbgate.io/dbgate/customization/env-variables/).
 - Fiktive Artikeldaten für die Übung. KI-Unterstützung bei Aufbau, Beispielen und Formulierungen.
